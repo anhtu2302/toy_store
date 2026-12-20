@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="account-page">
+    <section class="account-card">
+        <p class="eyebrow">Chào mừng trở lại</p>
+        <h1>Đăng nhập ToyStore</h1>
+        <p class="account-intro">Đăng nhập để quản lý hồ sơ và danh sách yêu thích.</p>
+        <div class="notice notice-success" th:if="${registered}">Tạo tài khoản thành công. Bạn có thể đăng nhập.</div>
+        <div class="notice notice-success" th:if="${passwordReset}">Mật khẩu đã được cập nhật. Hãy đăng nhập lại.</div>
+        <div class="notice notice-success" th:if="${param.logout}">Bạn đã đăng xuất.</div>
+        <div class="notice notice-error" th:if="${param.error}">Tên đăng nhập/email hoặc mật khẩu không chính xác.</div>
+        <div class="notice notice-error" th:if="${param.locked}">Bạn đã nhập sai quá số lần cho phép. Vui lòng thử lại sau.</div>
+        <form th:action="@{/dang-nhap}" method="post" class="account-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <label for="identifier">Tên đăng nhập hoặc email</label>
+            <input class="form-control" id="identifier" name="identifier" type="text" autocomplete="username" required>
+            <label for="password">Mật khẩu</label>
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password" required>
+            <div class="form-trailing"><a th:href="@{/quen-mat-khau}">Quên mật khẩu?</a></div>
+            <button class="btn button button-primary" type="submit">Đăng nhập</button>
+        </form>
+        <p class="account-switch">Chưa có tài khoản? <a th:href="@{/dang-ky}">Tạo tài khoản mới</a></p>
+        <aside class="demo-hint">
+            <strong>Tài khoản demo:</strong>
+            <span>admin · nhanvien · tranminhtuan</span>
+            <span>Mật khẩu: <code>123</code></span>
+        </aside>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,209 @@
+# ============================================================
+# TOYSTORE – Docker Compose
+# Khởi động: docker compose up -d
+# Dừng:      docker compose down
+# Reset DB:  docker compose down -v && docker compose up -d
+# ============================================================
+
+services:
+
+  # ===================== MONGODB 7 (Replica Set 1 node) =====================
+  mongodb:
+    image: mongo:7
+    hostname: mongodb
+    container_name: toystore-mongodb
+    restart: unless-stopped
+    command: ["mongod", "--replSet", "rs0", "--bind_ip_all"]
+    ports:
+      - "${MONGODB_PORT:-27017}:27017"
+    volumes:
+      - mongo_data:/data/db
+      - mongo_config:/data/configdb
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 20s
+      retries: 10
+      start_period: 20s
+    networks:
+      - toystore-net
+
+  # Init replica set (chạy 1 lần rồi thoát)
+  mongo-init:
+    image: mongo:7
+    container_name: toystore-mongo-init
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        echo "=== Khởi tạo MongoDB Replica Set ==="
+        sleep 3
+        mongosh --host mongodb:27017 --quiet --eval "
+          try {
+            var s = rs.status();
+            print('Replica Set đã được khởi tạo: ' + s.set);
+          } catch(e) {
+            var r = rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'mongodb:27017'}]});
+            print('Đã khởi tạo Replica Set rs0: ' + JSON.stringify(r));
+          }
+        "
+        echo "=== Hoàn tất khởi tạo Replica Set ==="
+    networks:
+      - toystore-net
+
+  # ===================== REDIS 7 =====================
+  redis:
+    image: redis:7-alpine
+    container_name: toystore-redis
+    restart: unless-stopped
+    command:
+      - sh
+      - -c
+      - |
+        if [ -n "$$REDIS_PASSWORD" ]; then
+          exec redis-server --appendonly yes --appendfsync everysec --requirepass "$$REDIS_PASSWORD"
+        else
+          exec redis-server --appendonly yes --appendfsync everysec
+        fi
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - if [ -n "$$REDIS_PASSWORD" ]; then redis-cli -a "$$REDIS_PASSWORD" --no-auth-warning ping; else redis-cli ping; fi
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - toystore-net
+
+  # ===================== NEO4J 5 =====================
+  neo4j:
+    image: neo4j:5
+    container_name: toystore-neo4j
+    restart: unless-stopped
+    ports:
+      - "${NEO4J_HTTP_PORT:-7474}:7474"
+      - "${NEO4J_BOLT_PORT:-7687}:7687"
+    environment:
+      NEO4J_AUTH: "neo4j/${NEO4J_PASSWORD:-toystore123}"
+      NEO4J_PLUGINS: '["apoc"]'
+      NEO4J_dbms_security_procedures_unrestricted: "apoc.*"
+      NEO4J_dbms_memory_heap_initial__size: "256m"
+      NEO4J_dbms_memory_heap_max__size: "512m"
+    volumes:
+      - neo4j_data:/data
+      - neo4j_logs:/logs
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://localhost:7474 || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 60s
+    networks:
+      - toystore-net
+
+  # ===================== CASSANDRA 4 =====================
+  cassandra:
+    image: cassandra:4
+    container_name: toystore-cassandra
+    restart: unless-stopped
+    ports:
+      - "${CASSANDRA_PORT:-9042}:9042"
+    environment:
+      CASSANDRA_CLUSTER_NAME: ToyStoreCluster
+      CASSANDRA_DC: datacenter1
+      CASSANDRA_ENDPOINT_SNITCH: GossipingPropertyFileSnitch
+      MAX_HEAP_SIZE: "512M"
+      HEAP_NEWSIZE: "128M"
+    volumes:
+      - cassandra_data:/var/lib/cassandra
+    healthcheck:
+      test: ["CMD-SHELL", "cqlsh -e 'describe keyspaces' 2>/dev/null || exit 1"]
+      interval: 30s
+      timeout: 15s
+      retries: 15
+      start_period: 90s
+    networks:
+      - toystore-net
+
+  # Init keyspace Cassandra (chạy 1 lần rồi thoát)
+  cassandra-init:
+    image: cassandra:4
+    container_name: toystore-cassandra-init
+    depends_on:
+      cassandra:
+        condition: service_healthy
+    restart: "no"
+    entrypoint: ["bash", "-c"]
+    command:
+      - |
+        echo "=== Khởi tạo Cassandra Keyspace ==="
+        cqlsh cassandra -e "
+          CREATE KEYSPACE IF NOT EXISTS toystore_log
+          WITH replication = {'class': 'SimpleStrategy', 'replication_factor': 1}
+          AND durable_writes = true;
+        "
+        echo "=== Keyspace toystore_log đã sẵn sàng ==="
+    networks:
+      - toystore-net
+
+  # ===================== SPRING BOOT APP =====================
+  app:
+    build: .
+    image: toystore-app:latest
+    container_name: toystore-app
+    restart: unless-stopped
+    ports:
+      - "${APP_PORT:-8080}:8080"
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      MONGODB_URI: "mongodb://mongodb:27017/ToyStoreDB?replicaSet=rs0&serverSelectionTimeoutMS=30000"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+      REDIS_PASSWORD: ${REDIS_PASSWORD:-}
+      NEO4J_URI: bolt://neo4j:7687
+      NEO4J_USERNAME: neo4j
+      NEO4J_PASSWORD: ${NEO4J_PASSWORD:-toystore123}
+      CASSANDRA_HOST: cassandra
+      CASSANDRA_PORT: 9042
+      CASSANDRA_DC: datacenter1
+      VNPAY_ENABLED: ${VNPAY_ENABLED:-false}
+      VNPAY_TMN_CODE: ${VNPAY_TMN_CODE:-}
+      VNPAY_HASH_SECRET: ${VNPAY_HASH_SECRET:-}
+      VNPAY_RETURN_URL: ${VNPAY_RETURN_URL:-http://localhost:8080/vnpay/return}
+      VNPAY_IPN_URL: ${VNPAY_IPN_URL:-http://localhost:8080/vnpay/ipn}
+      IMAGE_UPLOAD_DIR: /app/uploads/images
+    depends_on:
+      mongo-init:
+        condition: service_completed_successfully
+      redis:
+        condition: service_healthy
+      neo4j:
+        condition: service_healthy
+      cassandra-init:
+        condition: service_completed_successfully
+    volumes:
+      - ./uploads/images:/app/uploads/images
+    networks:
+      - toystore-net
+
+volumes:
+  mongo_data:
+  mongo_config:
+  redis_data:
+  neo4j_data:
+  neo4j_logs:
+  cassandra_data:
+
+networks:
+  toystore-net:
+    driver: bridge

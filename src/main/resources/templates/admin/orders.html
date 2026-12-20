@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Nhân viên</p><h1>Xử lý đơn hàng</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <form class="admin-filter" method="get" th:action="@{/admin/don-hang}">
+        <label for="status">Trạng thái</label><select id="status" name="status">
+            <option value="">Tất cả</option><option th:each="s : ${ {'PENDING','CONFIRMED','SHIPPING','COMPLETED','CANCELLED'} }" th:value="${s}" th:text="${s}" th:selected="${selectedStatus == s}"></option>
+        </select><button class="button button-secondary">Lọc</button>
+    </form>
+    <div class="admin-table-wrap"><table><thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Khách hàng</th><th>Trạng thái</th><th>Thanh toán</th><th>Tổng</th><th></th></tr></thead>
+        <tbody><tr th:each="order : ${orders.content}">
+            <td th:text="${order.orderCode}">HD000</td><td th:text="${#dates.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></td>
+            <td th:text="${order.customer.fullName}"></td><td th:text="${order.status}"></td>
+            <td th:text="${order.paymentMethod + ' · ' + order.paymentStatus}"></td>
+            <td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA') + 'đ'}"></td>
+            <td><a th:href="@{/admin/don-hang/{code}(code=${order.orderCode})}">Chi tiết</a></td>
+        </tr></tbody>
+    </table></div>
+    <nav class="pagination" th:if="${orders.totalPages > 1}">
+        <a th:if="${orders.hasPrevious()}" th:href="@{/admin/don-hang(page=${orders.number - 1},status=${selectedStatus})}">Trước</a>
+        <span th:text="${orders.number + 1 + ' / ' + orders.totalPages}"></span>
+        <a th:if="${orders.hasNext()}" th:href="@{/admin/don-hang(page=${orders.number + 1},status=${selectedStatus})}">Tiếp</a>
+    </nav>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

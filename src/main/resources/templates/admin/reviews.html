@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Nhân viên</p><h1>Kiểm duyệt đánh giá</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div>
+    <div class="admin-table-wrap"><table><thead><tr><th>Mã</th><th>Sản phẩm</th><th>Khách hàng</th><th>Sao</th><th>Nội dung</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <tr th:each="review : ${reviews}"><td th:text="${review.reviewCode}"></td><td th:text="${review.toyCode}"></td><td th:text="${review.fullName}"></td>
+            <td th:text="${review.rating}"></td><td th:text="${review.comment}"></td><td th:text="${review.status == null ? 'VISIBLE' : review.status}"></td>
+            <td><form method="post" th:action="@{/admin/danh-gia/{code}/hien-thi(code=${review.reviewCode})}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="visible" th:value="${review.status == null || review.status == 'HIDDEN'}">
+                <button class="button button-secondary" th:text="${review.status == 'HIDDEN' ? 'Hiện' : 'Ẩn'}">Ẩn</button></form></td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

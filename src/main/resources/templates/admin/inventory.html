@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Nhân viên</p><h1>Nhập kho</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <form class="admin-form" method="post" th:action="@{/admin/nhap-kho}" th:object="${form}">
+        <label>Nhà cung cấp<input th:field="*{supplierName}" required></label><label>Ghi chú<input th:field="*{note}"></label>
+        <div class="admin-table-wrap"><table><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Giá nhập/đơn vị</th><th></th></tr></thead><tbody data-inventory-items>
+        <tr th:each="item, stat : *{items}"><td><select th:field="*{items[__${stat.index}__].toyCode}" required><option value="">Chọn sản phẩm</option><option th:each="toy : ${toys}" th:value="${toy.toyCode}" th:text="${toy.toyCode + ' · ' + toy.name}"></option></select></td>
+            <td><input type="number" min="1" th:field="*{items[__${stat.index}__].quantity}" required></td>
+            <td><input type="number" min="1" th:field="*{items[__${stat.index}__].importPrice}" required></td>
+            <td><button type="button" class="button button-secondary" data-remove-inventory-row>Gỡ</button></td></tr>
+        </tbody></table></div>
+        <template id="inventory-row-template"><tr>
+            <td><select name="items[INDEX].toyCode" required><option value="">Chọn sản phẩm</option><option th:each="toy : ${toys}" th:value="${toy.toyCode}" th:text="${toy.toyCode + ' · ' + toy.name}"></option></select></td>
+            <td><input type="number" min="1" name="items[INDEX].quantity" required></td>
+            <td><input type="number" min="1" name="items[INDEX].importPrice" required></td><td><button type="button" class="button button-secondary" data-remove-inventory-row>Gỡ</button></td>
+        </tr></template>
+        <button class="button button-secondary" type="button" data-add-inventory-row>Thêm dòng sản phẩm</button>
+        <p class="muted">Tất cả dòng hàng, phiếu nhập và tồn kho được cập nhật trong cùng transaction.</p>
+        <button class="button button-primary" type="submit">Ghi nhận nhập kho</button>
+    </form>
+    <section class="admin-panel"><h2>Lịch sử phiếu nhập</h2><div class="admin-table-wrap"><table><thead><tr><th>Mã phiếu</th><th>Ngày</th><th>Nhà cung cấp</th><th>Số dòng</th></tr></thead><tbody>
+        <tr th:each="log : ${logs}"><td th:text="${log.logCode}"></td><td th:text="${#dates.format(log.createdAt, 'dd/MM/yyyy HH:mm')}"></td><td th:text="${log.supplierName}"></td><td th:text="${log.items.size()}"></td></tr>
+    </tbody></table></div></section>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

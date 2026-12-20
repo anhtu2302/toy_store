@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell">
+    <nav class="breadcrumbs" aria-label="Đường dẫn">
+        <a th:href="@{/}">Trang chủ</a><span aria-hidden="true">/</span>
+        <a th:href="@{/san-pham}">Đồ chơi</a><span aria-hidden="true">/</span>
+        <span th:text="${toy.name}">Tên sản phẩm</span>
+    </nav>
+
+    <section class="detail-layout">
+        <div class="detail-gallery">
+            <div class="detail-main-image">
+                <img id="product-main-image"
+                     th:src="${toy.images != null && !toy.images.isEmpty() ? toy.images[0] : '/images/toys/placeholder.jpg'}"
+                     th:alt="${toy.name}">
+                <span class="discount-badge detail-discount"
+                      th:if="${toy.discountPercent != null && toy.discountPercent > 0}"
+                      th:text="${'-' + toy.discountPercent + '%'}">-10%</span>
+            </div>
+            <div class="thumbnail-row" th:if="${toy.images != null && toy.images.size() > 1}"
+                 aria-label="Chọn ảnh sản phẩm">
+                <button type="button" th:each="image,iter : ${toy.images}" th:data-image-src="${image}"
+                        th:aria-label="${'Xem ảnh ' + (iter.index + 1)}" th:aria-pressed="${iter.index == 0}">
+                    <img th:src="${image}" th:alt="${toy.name}" loading="lazy">
+                </button>
+            </div>
+        </div>
+        <div class="detail-info">
+            <a class="product-brand" th:if="${toy.brand != null}"
+               th:href="@{/san-pham(brand=${toy.brand.brandCode})}" th:text="${toy.brand.name}">Thương hiệu</a>
+            <h1 th:text="${toy.name}">Tên sản phẩm</h1>
+            <p class="detail-code">Mã sản phẩm: <strong th:text="${toy.toyCode}">TOY000</strong></p>
+            <div class="detail-rating" th:if="${toy.ratingSummary != null && toy.ratingSummary.reviewCount != null && toy.ratingSummary.reviewCount > 0}">
+                <span aria-hidden="true">★</span>
+                <strong th:text="${#numbers.formatDecimal(toy.ratingSummary.average, 1, 1)}">4.5</strong>
+                <a href="#reviews" th:text="'(' + ${toy.ratingSummary.reviewCount} + ' đánh giá)'">(2 đánh giá)</a>
+            </div>
+            <p class="detail-rating no-rating" th:if="${toy.ratingSummary == null || toy.ratingSummary.reviewCount == null || toy.ratingSummary.reviewCount == 0}">
+                Sản phẩm chưa có đánh giá
+            </p>
+            <div class="detail-prices">
+                <strong th:text="${#numbers.formatDecimal(toy.salePrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+                <del th:if="${toy.discountPercent != null && toy.discountPercent > 0}"
+                     th:text="${#numbers.formatDecimal(toy.basePrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</del>
+            </div>
+            <p class="detail-description" th:text="${toy.description}">Mô tả sản phẩm</p>
+            <div class="availability" th:if="${toy.stockQuantity != null && toy.stockQuantity > 0}">
+                <span class="availability-dot"></span>
+                Còn <strong th:text="${toy.stockQuantity}">0</strong> sản phẩm
+            </div>
+            <div class="availability unavailable" th:if="${toy.stockQuantity == null || toy.stockQuantity <= 0}">
+                Tạm hết hàng
+            </div>
+            <form class="add-cart-form detail-add-cart" th:if="${toy.stockQuantity != null && toy.stockQuantity > 0}"
+                  th:action="@{/api/gio-hang/items}" method="post" data-cart-add>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="toyCode" th:value="${toy.toyCode}">
+                <div class="detail-cart-row" style="display:flex;align-items:center;gap:12px;margin:14px 0 8px;flex-wrap:wrap;">
+                    <div class="cart-quantity">
+                        <button type="button" data-detail-qty-step="-1" aria-label="Giảm số lượng">−</button>
+                        <input type="number" name="quantity" value="1" min="1"
+                               th:max="${toy.stockQuantity > 99 ? 99 : toy.stockQuantity}"
+                               aria-label="Số lượng" data-detail-qty-input>
+                        <button type="button" data-detail-qty-step="1" aria-label="Tăng số lượng">+</button>
+                    </div>
+                    <button class="btn button button-primary" type="submit">Thêm vào giỏ hàng</button>
+                </div>
+                <span class="cart-action-message" aria-live="polite"></span>
+            </form>
+            <div th:if="${accountPrincipal != null}">
+                <form class="detail-wishlist" th:action="@{/tai-khoan/yeu-thich/{toyCode}(toyCode=${toy.toyCode})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="btn button button-secondary" type="submit">♡ Lưu vào yêu thích</button>
+                </form>
+            </div>
+            <div th:if="${accountPrincipal == null}">
+                <a class="btn button button-secondary detail-wishlist" th:href="@{/dang-nhap}">♡ Đăng nhập để lưu yêu thích</a>
+            </div>
+            <div class="detail-category" th:if="${toy.category != null}">
+                Danh mục:
+                <a th:href="@{/san-pham(category=${toy.category.categoryCode})}" th:text="${toy.category.name}">Danh mục</a>
+            </div>
+            <ul class="tag-list" th:if="${toy.tags != null && !toy.tags.isEmpty()}">
+                <li th:each="tag : ${toy.tags}" th:text="${tag}">Tag</li>
+            </ul>
+        </div>
+    </section>
+
+    <section class="spec-section" th:if="${toy.specs != null}">
+        <div class="section-heading"><div><p class="eyebrow">Thông tin chi tiết</p><h2>Thông số sản phẩm</h2></div></div>
+        <dl class="spec-grid">
+            <div th:if="${toy.specs.ageRange != null}"><dt>Độ tuổi phù hợp</dt><dd th:text="${toy.specs.ageRange}">6+ tuổi</dd></div>
+            <div th:if="${toy.specs.material != null}"><dt>Chất liệu</dt><dd th:text="${toy.specs.material}">Nhựa an toàn</dd></div>
+            <div th:if="${toy.specs.piecesCount != null}"><dt>Số chi tiết</dt><dd th:text="${toy.specs.piecesCount}">0</dd></div>
+            <div th:if="${toy.specs.weightGram != null}"><dt>Khối lượng</dt><dd th:text="${toy.specs.weightGram + ' g'}">0 g</dd></div>
+            <div th:if="${toy.specs.batteryRequired != null}"><dt>Cần pin</dt><dd th:text="${toy.specs.batteryRequired ? 'Có' : 'Không'}">Không</dd></div>
+        </dl>
+    </section>
+
+    <section class="spec-section" id="reviews">
+        <div class="section-heading">
+            <div><p class="eyebrow">Chia sẻ từ khách hàng</p><h2>Đánh giá sản phẩm</h2></div>
+            <span class="review-summary" th:if="${toy.ratingSummary != null}"
+                  th:text="${toy.ratingSummary.reviewCount + ' đánh giá'}">0 đánh giá</span>
+        </div>
+        <div class="review-list" th:if="${!reviews.isEmpty()}">
+            <article class="review-card" th:each="review : ${reviews}">
+                <div class="review-head">
+                    <strong th:text="${review.fullName != null ? review.fullName : 'Khách hàng ToyStore'}">Khách hàng</strong>
+                    <span class="review-stars" th:text="${'★'.repeat(review.rating != null ? review.rating : 0)}">★★★★★</span>
+                </div>
+                <p th:if="${review.comment != null && !review.comment.isBlank()}" th:text="${review.comment}">Nội dung đánh giá</p>
+                <time th:if="${review.createdAt != null}" th:datetime="${#dates.format(review.createdAt, 'yyyy-MM-dd')}"
+                      th:text="${#dates.format(review.createdAt, 'dd/MM/yyyy')}">01/01/2025</time>
+            </article>
+        </div>
+        <div class="empty-state review-empty" th:if="${reviews.isEmpty()}">Chưa có đánh giá nào cho sản phẩm này.</div>
+    </section>
+
+    <section class="spec-section" th:if="${!relatedToys.isEmpty()}">
+        <div class="section-heading"><div><p class="eyebrow">Gợi ý theo danh mục, thương hiệu và độ tuổi</p><h2>Sản phẩm tương tự</h2></div></div>
+        <div class="product-grid">
+            <div th:replace="~{fragments/layout :: productCards(${relatedToys})}"></div>
+        </div>
+    </section>
+    <section class="spec-section" th:if="${!boughtTogether.isEmpty()}">
+        <div class="section-heading"><div><p class="eyebrow">Dựa trên các đơn đã hoàn tất trong đồ thị mua sắm</p><h2>Khách mua món này cũng mua</h2></div></div>
+        <div class="product-grid"><div th:replace="~{fragments/layout :: productCards(${boughtTogether})}"></div></div>
+    </section>
+    <section class="spec-section" th:if="${!recentToys.isEmpty()}">
+        <div class="section-heading"><div><p class="eyebrow">Lịch sử trên thiết bị của bạn</p><h2>Sản phẩm vừa xem</h2></div></div>
+        <div class="product-grid"><div th:replace="~{fragments/layout :: productCards(${recentToys})}"></div></div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

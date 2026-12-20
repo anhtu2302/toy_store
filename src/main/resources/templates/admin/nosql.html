@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Phòng thí nghiệm NoSQL</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2>Trạng thái kết nối</h2><div class="connection-grid">
+        <article th:each="connection : ${connections}" th:classappend="${connection.value == 'UP' ? 'is-up' : 'is-down'}">
+            <strong th:text="${connection.key}">MongoDB</strong><span th:text="${connection.value}">UP</span></article>
+    </div><p class="muted">MongoDB là nguồn dữ liệu chính; Redis lưu phiên/cache/ranking, Neo4j lưu đồ thị gợi ý, Cassandra lưu nhật ký theo thời gian.</p></section>
+    <section class="admin-panel"><h2>Truy vấn minh họa đã định sẵn</h2><p class="muted">Không hỗ trợ nhập lệnh tự do.</p>
+        <pre class="nosql-result" th:each="result : ${queryResults}" th:text="${result}"></pre>
+    </section>
+    <section class="admin-panel"><h2>Lượt xem sản phẩm hôm nay (Cassandra)</h2>
+        <div class="admin-table-wrap"><table><thead><tr><th>Mã sản phẩm</th><th>Lượt xem</th></tr></thead><tbody>
+            <tr th:each="row : ${viewCounts}"><td th:text="${row.toyCode}"></td><td th:text="${row.count}"></td></tr>
+            <tr th:if="${#lists.isEmpty(viewCounts)}"><td colspan="2">Chưa có lượt xem hôm nay.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section class="admin-panel"><h2>Timeline đơn gần đây (MongoDB snapshot)</h2>
+        <div class="admin-table-wrap"><table><thead><tr><th>Mã đơn</th><th>Ngày</th><th>Trạng thái hiện tại</th></tr></thead><tbody>
+            <tr th:each="order : ${recentOrders}"><td th:text="${order.orderCode}"></td><td th:text="${#dates.format(order.orderDate, 'dd/MM/yyyy HH:mm')}"></td><td th:text="${order.status}"></td></tr>
+        </tbody></table></div>
+    </section>
+    <form method="post" th:action="@{/admin/nosql/dong-bo}">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <button class="button button-primary">Đồng bộ lại Neo4j, Redis và thử lại timeline</button>
+    </form>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell">
+    <div class="catalog-heading"><div><p class="eyebrow">Lịch sử mua sắm</p><h1>Đơn hàng của tôi</h1></div></div>
+    <div class="order-list" th:if="${orders.hasContent()}">
+        <article class="order-card" th:each="order : ${orders.content}">
+            <div class="order-card-heading">
+                <div><span>Mã đơn</span><strong th:text="${order.orderCode}">HD000</strong></div>
+                <span class="order-status" th:text="${order.status}">PENDING</span>
+            </div>
+            <p th:text="${#dates.format(order.orderDate, 'dd/MM/yyyy HH:mm')}">Ngày đặt</p>
+            <p th:text="${order.items.size() + ' sản phẩm · ' + order.paymentMethod + ' · ' + order.paymentStatus}">Tóm tắt</p>
+            <div class="order-card-footer">
+                <strong th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+                <a class="btn button button-secondary" th:href="@{/tai-khoan/don-hang/{orderCode}(orderCode=${order.orderCode})}">Xem chi tiết</a>
+            </div>
+        </article>
+    </div>
+    <div class="empty-state" th:if="${!orders.hasContent()}">
+        <h2>Bạn chưa có đơn hàng</h2><a class="btn button button-primary" th:href="@{/san-pham}">Mua sắm ngay</a>
+    </div>
+    <nav class="pagination" th:if="${orders.totalPages > 1}" aria-label="Phân trang đơn hàng">
+        <a th:if="${orders.hasPrevious()}" th:href="@{/tai-khoan/don-hang(page=${orders.number - 1})}">← Trước</a>
+        <span th:text="${orders.number + 1 + ' / ' + orders.totalPages}">1 / 1</span>
+        <a th:if="${orders.hasNext()}" th:href="@{/tai-khoan/don-hang(page=${orders.number + 1})}">Tiếp →</a>
+    </nav>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Quản lý danh mục</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2 th:text="${categoryForm.categoryCode == null ? 'Thêm danh mục' : 'Sửa danh mục'}">Danh mục</h2>
+        <form class="admin-form" method="post" th:action="@{/admin/quan-tri/danh-muc}" th:object="${categoryForm}">
+            <input type="hidden" th:field="*{categoryCode}">
+            <label>Tên<input th:field="*{name}" required></label><label>Danh mục cha (để trống nếu là cấp cao nhất)
+                <select th:field="*{parentCode}"><option value="">Không có</option><option th:each="item : ${categoriesList}" th:if="${item.categoryCode != categoryForm.categoryCode}" th:value="${item.categoryCode}" th:text="${item.name}"></option></select>
+            </label>
+            <label>Mô tả<input th:field="*{description}"></label><label>Độ tuổi gợi ý<input th:field="*{recommendedAge}"></label>
+            <label><input type="checkbox" th:field="*{active}"> Đang hoạt động</label><button class="button button-primary">Lưu danh mục</button>
+        </form>
+    </section>
+    <div class="admin-table-wrap"><table><thead><tr><th>Mã</th><th>Danh mục</th><th>Danh mục cha</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <tr th:each="item : ${categoriesList}"><td th:text="${item.categoryCode}"></td><td th:text="${item.name}"></td><td th:text="${item.parentCode}"></td>
+            <td th:text="${item.isActive ? 'Đang bật' : 'Đã ẩn'}"></td><td><a th:href="@{/admin/quan-tri/danh-muc(edit=${item.categoryCode})}">Sửa</a></td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

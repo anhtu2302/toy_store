@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Quản lý tài khoản</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2>Tạo tài khoản nhân viên</h2>
+        <form class="admin-form" method="post" th:action="@{/admin/quan-tri/tai-khoan/nhan-vien}" th:object="${staffForm}">
+            <label>Tên đăng nhập<input th:field="*{username}" required></label><label>Email<input type="email" th:field="*{email}" required></label>
+            <label>Họ tên<input th:field="*{fullName}" required></label><label>Mật khẩu tạm thời<input type="password" th:field="*{password}" minlength="8" required></label>
+            <button class="button button-primary">Tạo nhân viên</button>
+        </form>
+    </section>
+    <section class="admin-panel"><h2>Danh sách tài khoản</h2><div class="admin-table-wrap"><table><thead><tr><th>Mã</th><th>Tên</th><th>Email</th><th>Vai trò và trạng thái</th><th>Cập nhật</th></tr></thead><tbody>
+        <tr th:each="user : ${users}"><td th:text="${user.userCode}"></td><td th:text="${user.fullName + ' (' + user.username + ')'}"></td><td th:text="${user.email}"></td>
+            <td><form class="admin-inline-form" method="post" th:action="@{/admin/quan-tri/tai-khoan/{code}(code=${user.userCode})}">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <select name="role"><option th:each="role : ${ {'CUSTOMER','STAFF','ADMIN'} }" th:value="${role}" th:text="${role}" th:selected="${user.role == role}"></option></select>
+                <select name="status"><option value="ACTIVE" th:selected="${user.status == 'ACTIVE'}">ACTIVE</option><option value="LOCKED" th:selected="${user.status == 'LOCKED'}">LOCKED</option></select>
+                <button class="button button-secondary">Lưu</button>
+            </form></td></tr>
+    </tbody></table></div></section>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

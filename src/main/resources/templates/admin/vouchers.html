@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Quản lý voucher</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2 th:text="${voucherForm.voucherCode == null ? 'Tạo voucher' : 'Sửa voucher'}"></h2>
+        <form class="admin-form" method="post" th:action="@{/admin/quan-tri/voucher}" th:object="${voucherForm}">
+            <label>Mã voucher<input th:field="*{voucherCode}" required></label><label>Mô tả<input th:field="*{title}" required></label>
+            <div class="admin-form-grid"><label>Loại<select th:field="*{discountType}"><option value="FIXED">Số tiền cố định</option><option value="PERCENT">Phần trăm</option></select></label>
+                <label>Giá trị<input type="text" inputmode="numeric" placeholder="20.000" th:field="*{discountValue}" required></label>
+                <label>Đơn tối thiểu<input type="text" inputmode="numeric" placeholder="150.000" th:field="*{minOrderValue}" required></label>
+                <label>Giới hạn lượt dùng<input type="number" min="1" th:field="*{usageLimit}" required></label>
+                <label>Ngày hết hạn<input type="date" th:field="*{endDate}" required></label></div>
+            <label><input type="checkbox" th:field="*{active}"> Đang hoạt động</label><button class="button button-primary">Lưu voucher</button>
+        </form>
+    </section>
+    <div class="admin-table-wrap"><table><thead><tr><th>Mã</th><th>Mô tả</th><th>Giảm</th><th>Đã dùng</th><th>Hết hạn</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <tr th:if="${#lists.isEmpty(vouchersList)}"><td colspan="7">Chưa có voucher nào.</td></tr>
+        <tr th:each="voucher : ${vouchersList}"><td th:text="${voucher.voucherCode}"></td><td th:text="${voucher.title}"></td><td th:text="${voucher.discountValue + ('PERCENT' == voucher.discountType ? '%' : 'đ')}"></td>
+            <td th:text="${voucher.usedCount + ' / ' + voucher.usageLimit}"></td><td th:text="${#dates.format(voucher.endDate, 'dd/MM/yyyy')}"></td><td th:text="${voucher.isActive ? 'Đang bật' : 'Đã tắt'}"></td>
+            <td><a th:href="@{/admin/quan-tri/voucher(edit=${voucher.voucherCode})}">Sửa</a></td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

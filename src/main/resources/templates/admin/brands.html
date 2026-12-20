@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Quản lý thương hiệu</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2 th:text="${brandForm.brandCode == null ? 'Thêm thương hiệu' : 'Sửa thương hiệu'}"></h2>
+        <form class="admin-form" method="post" th:action="@{/admin/quan-tri/thuong-hieu}" th:object="${brandForm}">
+            <input type="hidden" th:field="*{brandCode}"><label>Tên thương hiệu<input th:field="*{name}" required></label>
+            <label>Xuất xứ<input th:field="*{originCountry}"></label><label><input type="checkbox" th:field="*{active}"> Đang hoạt động</label>
+            <button class="button button-primary">Lưu thương hiệu</button>
+        </form>
+    </section>
+    <div class="admin-table-wrap"><table><thead><tr><th>Mã</th><th>Tên</th><th>Xuất xứ</th><th>Trạng thái</th><th></th></tr></thead><tbody>
+        <tr th:each="brand : ${brandsList}"><td th:text="${brand.brandCode}"></td><td th:text="${brand.name}"></td><td th:text="${brand.originCountry}"></td><td th:text="${brand.isActive ? 'Đang bật' : 'Đã ẩn'}"></td>
+            <td><a th:href="@{/admin/quan-tri/thuong-hieu(edit=${brand.brandCode})}">Sửa</a></td></tr>
+    </tbody></table></div>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

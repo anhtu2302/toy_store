@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell">
+    <div class="catalog-heading">
+        <div><p class="eyebrow">Sẵn sàng cho giờ chơi vui</p><h1>Giỏ hàng của bạn</h1></div>
+        <a th:href="@{/san-pham}" class="text-link">Tiếp tục mua sắm →</a>
+    </div>
+    <div class="notice notice-error" id="cart-error" hidden></div>
+    <div class="cart-layout" th:classappend="${cartItems.isEmpty()} ? ' d-none' : ''">
+        <section class="cart-items">
+            <article class="cart-line" th:each="item : ${cartItems}" th:attr="data-cart-item=${item.toyCode}">
+                <a th:href="@{/san-pham}" class="cart-line-image">
+                    <img th:src="${item.thumbnail}" th:alt="${item.toyName}">
+                </a>
+                <div class="cart-line-info">
+                    <strong th:text="${item.toyName}">Tên đồ chơi</strong>
+                    <span class="cart-line-price" th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</span>
+                    <label class="sr-only" th:for="${'quantity-' + item.toyCode}">Số lượng</label>
+                    <div class="cart-quantity">
+                        <button type="button" data-quantity-step="-1" th:attr="data-toy-code=${item.toyCode}">−</button>
+                        <input type="number" min="1" max="99" th:id="${'quantity-' + item.toyCode}"
+                               th:value="${item.quantity}" th:attr="data-quantity-input=${item.toyCode}">
+                        <button type="button" data-quantity-step="1" th:attr="data-toy-code=${item.toyCode}">+</button>
+                    </div>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}" data-cart-csrf>
+                    <input type="hidden" th:value="${_csrf.headerName}" data-cart-csrf-header>
+                    <button class="cart-remove" type="button" th:attr="data-cart-remove=${item.toyCode}">Xóa</button>
+                </div>
+                <strong class="cart-line-total" th:text="${#numbers.formatDecimal(item.subTotal, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+            </article>
+        </section>
+        <aside class="cart-summary">
+            <h2>Tóm tắt đơn hàng</h2>
+            <div class="summary-row"><span>Tiền hàng</span><strong data-cart-subtotal th:text="${#numbers.formatDecimal(subtotal, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong></div>
+            <div class="summary-row"><span>Giao hàng</span><span>Tính ở bước thanh toán</span></div>
+            <p class="cart-shipping-hint">Đơn từ 500.000đ được miễn phí giao hàng.</p>
+            <a class="btn button button-primary" th:href="@{/thanh-toan}">Tiến hành thanh toán</a>
+        </aside>
+    </div>
+    <div class="empty-state cart-empty" th:classappend="${!cartItems.isEmpty()} ? ' d-none' : ''">
+        <span aria-hidden="true">🛒</span><h2>Giỏ hàng đang trống</h2>
+        <p>Chọn món đồ chơi phù hợp để bắt đầu.</p>
+        <a class="btn button button-primary" th:href="@{/san-pham}">Khám phá sản phẩm</a>
+    </div>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

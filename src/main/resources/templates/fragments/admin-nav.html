@@ -1,0 +1,17 @@
+<nav class="admin-nav" aria-label="Điều hướng quản trị" xmlns:th="http://www.thymeleaf.org"
+     xmlns:sec="http://www.thymeleaf.org/extras/spring-security" th:fragment="adminNav">
+    <a th:href="@{/admin}">Tổng quan</a>
+    <a th:href="@{/admin/don-hang}">Đơn hàng</a>
+    <a th:href="@{/admin/san-pham}">Sản phẩm</a>
+    <a th:href="@{/admin/nhap-kho}">Nhập kho</a>
+    <a th:href="@{/admin/danh-gia}">Đánh giá</a>
+    <span sec:authorize="hasRole('ADMIN')">
+        <a th:href="@{/admin/quan-tri/tai-khoan}">Tài khoản</a>
+        <a th:href="@{/admin/quan-tri/danh-muc}">Danh mục</a>
+        <a th:href="@{/admin/quan-tri/thuong-hieu}">Thương hiệu</a>
+        <a th:href="@{/admin/quan-tri/voucher}">Voucher</a>
+        <a th:href="@{/admin/quan-tri/flash-sale}">Flash sale</a>
+        <a th:href="@{/admin/nosql}">NoSQL</a>
+    </span>
+    <a th:href="@{/admin/bao-cao.csv}">Tải CSV</a>
+</nav>

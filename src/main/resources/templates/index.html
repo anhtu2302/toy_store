@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+
+<main>
+    <section class="hero" data-carousel aria-label="Khám phá ToyStore">
+        <div class="hero-slide is-active" data-hero-slide aria-hidden="false">
+            <div class="hero-copy">
+                <p class="eyebrow">Mỗi ngày thêm một điều kỳ diệu</p>
+                <h1>Chơi vui hôm nay,<br><span>lớn khôn mỗi ngày!</span></h1>
+                <p>Khám phá đồ chơi sáng tạo, an toàn và phù hợp với từng độ tuổi.</p>
+                <a class="btn button button-light" th:href="@{/san-pham}">Khám phá sản phẩm <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-sun">✦</div>
+                <div class="hero-toy">🧸</div>
+                <div class="hero-block block-one"></div>
+                <div class="hero-block block-two"></div>
+                <div class="hero-block block-three"></div>
+            </div>
+        </div>
+        <div class="hero-slide" data-hero-slide aria-hidden="true" hidden>
+            <div class="hero-copy">
+                <p class="eyebrow">Chọn theo độ tuổi của bé</p>
+                <h1>Đúng tuổi để chơi,<br><span>đúng lúc để lớn!</span></h1>
+                <p>Tìm món đồ chơi phù hợp cho từng cột mốc khám phá của bé.</p>
+                <a class="btn button button-light" th:href="@{/san-pham(age=6)}">Chọn theo độ tuổi <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-sun">✦</div>
+                <div class="hero-toy">🚀</div>
+                <div class="hero-block block-one"></div>
+                <div class="hero-block block-two"></div>
+                <div class="hero-block block-three"></div>
+            </div>
+        </div>
+        <div class="hero-slide" data-hero-slide aria-hidden="true" hidden>
+            <div class="hero-copy">
+                <p class="eyebrow">Khám phá lựa chọn được yêu thích</p>
+                <h1>Món đồ chơi hay,<br><span>niềm vui lan tỏa!</span></h1>
+                <p>Tham khảo những sản phẩm đang được nhiều gia đình lựa chọn.</p>
+                <a class="btn button button-light" th:href="@{/san-pham(sort='best-selling')}">Xem đồ chơi bán chạy <span aria-hidden="true">→</span></a>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="hero-sun">✦</div>
+                <div class="hero-toy">🧩</div>
+                <div class="hero-block block-one"></div>
+                <div class="hero-block block-two"></div>
+                <div class="hero-block block-three"></div>
+            </div>
+        </div>
+        <div class="hero-controls">
+            <button type="button" data-hero-prev aria-label="Banner trước">‹</button>
+            <button type="button" data-hero-next aria-label="Banner tiếp theo">›</button>
+        </div>
+    </section>
+
+    <section class="benefits" aria-label="Lợi ích mua sắm">
+        <div><span class="benefit-icon">🛡️</span><strong>An tâm chọn đồ</strong><small>Sản phẩm chọn lọc</small></div>
+        <div><span class="benefit-icon">🚚</span><strong>Giao hàng tiện lợi</strong><small>Phí ship hiển thị rõ ràng</small></div>
+        <div><span class="benefit-icon">🎁</span><strong>Niềm vui mỗi ngày</strong><small>Đồ chơi cho mọi lứa tuổi</small></div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div><p class="eyebrow">Chọn theo sở thích</p><h2>Danh mục nổi bật</h2></div>
+            <a class="text-link" th:href="@{/san-pham}">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="category-grid">
+            <a class="category-tile" th:each="category,iter : ${categories}"
+               th:href="@{/san-pham(category=${category.slug})}">
+                <span class="category-emoji" aria-hidden="true"
+                      th:text="${iter.index == 0 ? '🧱' : (iter.index == 1 ? '🔬' : (iter.index == 2 ? '🤖' : (iter.index == 3 ? '🎀' : '🚗')))}">🧸</span>
+                <span class="category-name" th:text="${category.name}">Danh mục</span>
+                <span class="category-arrow" aria-hidden="true">↗</span>
+            </a>
+        </div>
+    </section>
+
+    <section class="section age-section">
+        <div class="section-heading">
+            <div><p class="eyebrow">Mỗi giai đoạn một điều mới</p><h2>Chọn theo độ tuổi</h2></div>
+        </div>
+        <div class="age-grid">
+            <a th:href="@{/san-pham(age=3)}"><strong>3+</strong><span>Bé tập khám phá</span><i aria-hidden="true">→</i></a>
+            <a th:href="@{/san-pham(age=6)}"><strong>6+</strong><span>Bé thích sáng tạo</span><i aria-hidden="true">→</i></a>
+            <a th:href="@{/san-pham(age=8)}"><strong>8+</strong><span>Bé mê thử thách</span><i aria-hidden="true">→</i></a>
+            <a th:href="@{/san-pham(age=12)}"><strong>12+</strong><span>Bé thích khám phá sâu</span><i aria-hidden="true">→</i></a>
+        </div>
+    </section>
+
+    <section class="section section-tinted">
+        <div class="section-heading">
+            <div><p class="eyebrow">Được yêu thích</p><h2>Đồ chơi bán chạy</h2></div>
+            <a class="text-link" th:href="@{/san-pham(sort='best-selling')}">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="product-grid" th:if="${!bestSellers.isEmpty()}">
+            <div th:replace="~{fragments/layout :: productCards(${bestSellers})}"></div>
+        </div>
+        <div class="empty-state" th:if="${bestSellers.isEmpty()}">Sản phẩm đang được cập nhật.</div>
+    </section>
+
+    <section class="section" th:if="${!personalizedToys.isEmpty()}">
+        <div class="section-heading">
+            <div><p class="eyebrow">Gợi ý dựa trên sản phẩm đã mua; khi chưa có lịch sử, ưu tiên món bán chạy</p><h2>Gợi ý cho bạn</h2></div>
+        </div>
+        <div class="product-grid"><div th:replace="~{fragments/layout :: productCards(${personalizedToys})}"></div></div>
+    </section>
+
+    <section class="section section-tinted" th:if="${!recentToys.isEmpty()}">
+        <div class="section-heading"><div><p class="eyebrow">Lịch sử xem gần đây</p><h2>Bé vừa khám phá</h2></div></div>
+        <div class="product-grid"><div th:replace="~{fragments/layout :: productCards(${recentToys})}"></div></div>
+    </section>
+
+    <section class="section">
+        <div class="section-heading">
+            <div><p class="eyebrow">Vừa lên kệ</p><h2>Sản phẩm mới</h2></div>
+            <a class="text-link" th:href="@{/san-pham(sort='newest')}">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="product-grid" th:if="${!newArrivals.isEmpty()}">
+            <div th:replace="~{fragments/layout :: productCards(${newArrivals})}"></div>
+        </div>
+        <div class="empty-state" th:if="${newArrivals.isEmpty()}">Chưa có sản phẩm mới.</div>
+    </section>
+
+    <section class="section section-tinted">
+        <div class="section-heading">
+            <div><p class="eyebrow">Giá tốt cho giờ chơi vui</p><h2>Ưu đãi đang có</h2></div>
+            <a class="text-link" th:href="@{/san-pham(onSale=true,sort='price-asc')}">Xem tất cả <span aria-hidden="true">→</span></a>
+        </div>
+        <div class="product-grid" th:if="${!saleToys.isEmpty()}">
+            <div th:replace="~{fragments/layout :: productCards(${saleToys})}"></div>
+        </div>
+        <div class="empty-state" th:if="${saleToys.isEmpty()}">Hiện chưa có ưu đãi.</div>
+    </section>
+
+    <section class="section flash-sale-section" th:if="${!flashOffers.isEmpty()}">
+        <div class="section-heading"><div><p class="eyebrow">Ưu đãi có giới hạn thời gian</p><h2>Flash sale</h2></div></div>
+        <div class="flash-sale-grid">
+            <article class="flash-sale-card" th:each="offer : ${flashOffers}">
+                <a th:href="@{/san-pham/{slug}(slug=${offer.toy.slug})}">
+                    <img th:src="${offer.toy.images != null && !offer.toy.images.isEmpty() ? offer.toy.images[0] : '/images/toys/placeholder.jpg'}" th:alt="${offer.toy.name}">
+                    <h3 th:text="${offer.toy.name}"></h3>
+                </a>
+                <p><strong th:text="${#numbers.formatDecimal(offer.price, 0, 'POINT', 0, 'COMMA') + 'đ'}"></strong>
+                    <span th:text="${offer.remaining + ' suất · còn ' + (offer.ttlSeconds / 60) + ' phút'}"></span></p>
+                <form method="post" th:action="@{/api/flash-sale/{code}/reserve(code=${offer.toy.toyCode})}" data-flash-reserve>
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="button button-primary">Giữ một suất</button><span aria-live="polite"></span>
+                </form>
+            </article>
+        </div>
+    </section>
+
+    <section class="brand-strip">
+        <div class="section-heading">
+            <div><p class="eyebrow">Thương hiệu được chọn lọc</p><h2>Cùng bé khám phá</h2></div>
+        </div>
+        <div class="brand-list">
+            <a th:each="brand : ${brands}" th:href="@{/san-pham(brand=${brand.brandCode})}"
+               th:text="${brand.name}">Thương hiệu</a>
+        </div>
+    </section>
+</main>
+
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

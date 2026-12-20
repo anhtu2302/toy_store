@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="account-page">
+    <section class="account-card error-card">
+        <p class="eyebrow">403 · Không thể truy cập</p>
+        <h1>Bạn chưa có quyền xem trang này</h1>
+        <p class="account-intro">Hãy quay lại cửa hàng hoặc đăng nhập bằng tài khoản có quyền phù hợp.</p>
+        <a class="btn button button-primary" th:href="@{/}">Về trang chủ</a>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

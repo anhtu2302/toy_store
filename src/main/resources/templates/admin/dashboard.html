@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page">
+    <p class="eyebrow">Khu vực quản trị</p><h1>Bảng điều khiển</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div>
+    <div class="admin-metrics">
+        <article><span>Doanh thu tiền hàng (đơn hoàn tất)</span><strong th:text="${#numbers.formatDecimal(completedRevenue, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong><small>Chưa gồm phí giao hàng và giảm giá</small></article>
+        <article><span>Đơn hoàn tất</span><strong th:text="${completedCount}">0</strong><small>Thống kê theo đơn hàng</small></article>
+        <article><span>Sản phẩm tồn thấp</span><strong th:text="${lowStock.size()}">0</strong><small>Ngưỡng cảnh báo: còn dưới 10</small></article>
+    </div>
+    <section class="admin-panel">
+        <div class="admin-panel-heading"><h2>Doanh thu theo tháng</h2>
+            <form method="get" th:action="@{/admin}"><label for="year">Năm</label>
+                <select id="year" name="year"><option value="2025" th:selected="${selectedYear == 2025}">2025</option><option value="2026" th:selected="${selectedYear == 2026}">2026</option></select>
+                <button class="button button-secondary" type="submit">Lọc</button></form>
+        </div>
+        <canvas id="revenue-chart" aria-label="Biểu đồ doanh thu tiền hàng" role="img"></canvas>
+        <p class="muted">Doanh thu là tổng tiền hàng của đơn COMPLETED, chưa gồm phí giao hàng và chưa trừ voucher.</p>
+    </section>
+    <section class="admin-panel"><h2>Đơn hàng theo trạng thái</h2>
+        <div class="admin-table-wrap"><table><thead><tr><th>Trạng thái</th><th>Số đơn</th></tr></thead>
+            <tbody><tr th:each="row : ${statusCounts}"><td th:text="${row.status}">PENDING</td><td th:text="${row.count}">0</td></tr></tbody>
+        </table></div>
+    </section>
+    <section class="admin-panel"><h2>Sản phẩm bán chạy</h2>
+        <div class="admin-table-wrap"><table><thead><tr><th>Sản phẩm</th><th>Số lượng</th><th>Tiền hàng</th></tr></thead>
+            <tbody><tr th:each="row : ${topToys}"><td th:text="${row._id.toy_name}">Sản phẩm</td><td th:text="${row.quantity}">0</td><td th:text="${#numbers.formatDecimal(row.sales, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td></tr></tbody>
+        </table></div>
+    </section>
+    <section class="admin-panel"><h2>Doanh thu tiền hàng theo danh mục</h2>
+        <p class="muted">Tính từ đơn COMPLETED, chưa gồm phí giao hàng và voucher.</p>
+        <div class="admin-table-wrap"><table><thead><tr><th>Danh mục</th><th>Tiền hàng</th></tr></thead><tbody>
+            <tr th:each="row : ${categoryRevenue}"><td th:text="${row._id}"></td><td th:text="${#numbers.formatDecimal(row.revenue, 0, 'POINT', 0, 'COMMA') + 'đ'}"></td></tr>
+        </tbody></table></div>
+    </section>
+    <section class="admin-panel"><h2>Chi phí nhập kho</h2>
+        <p th:text="${#numbers.formatDecimal(importCost, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</p>
+    </section>
+    <section class="admin-panel"><h2>Lượt xem và từ khóa hôm nay</h2>
+        <div class="admin-table-wrap"><table><thead><tr><th>Sản phẩm</th><th>Lượt xem</th></tr></thead><tbody>
+            <tr th:each="row : ${dailyViewCounts}"><td th:text="${row.toyCode}"></td><td th:text="${row.count}"></td></tr>
+            <tr th:if="${#lists.isEmpty(dailyViewCounts)}"><td colspan="2">Chưa có lượt xem.</td></tr>
+        </tbody></table></div>
+        <div class="admin-table-wrap"><table><thead><tr><th>Từ khóa</th><th>Lượt tìm</th><th>Kết quả gần nhất</th></tr></thead><tbody>
+            <tr th:each="row : ${dailyKeywords}"><td th:text="${row.keyword}"></td><td th:text="${row.count}"></td><td th:text="${row.results}"></td></tr>
+            <tr th:if="${#lists.isEmpty(dailyKeywords)}"><td colspan="3">Chưa có lượt tìm kiếm.</td></tr>
+        </tbody></table></div>
+    </section>
+    <section class="admin-panel"><h2>Cảnh báo tồn kho thấp</h2>
+        <p th:if="${#lists.isEmpty(lowStock)}">Không có sản phẩm nào dưới ngưỡng cảnh báo.</p>
+        <div class="admin-table-wrap" th:if="${!#lists.isEmpty(lowStock)}"><table><thead><tr><th>Mã</th><th>Tên sản phẩm</th><th>Tồn kho</th></tr></thead>
+            <tbody><tr th:each="toy : ${lowStock}"><td th:text="${toy.toyCode}"></td><td th:text="${toy.name}"></td><td th:text="${toy.stockQuantity}"></td></tr></tbody>
+        </table></div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+<script th:src="@{/webjars/chart.js/4.4.7/dist/chart.umd.js}"></script>
+<script th:inline="javascript">
+    const monthlyValues = /*[[${monthlyRevenue}]]*/ [];
+    const revenueCanvas = document.getElementById('revenue-chart');
+    new Chart(revenueCanvas, {type: 'bar', data: {labels: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'],
+        datasets: [{label: 'Tiền hàng (đ)', data: monthlyValues, backgroundColor: '#f16a4e', borderRadius: 8}]},
+        options: {responsive: true, scales: {y: {beginAtZero: true}}}});
+</script>
+</body>
+</html>

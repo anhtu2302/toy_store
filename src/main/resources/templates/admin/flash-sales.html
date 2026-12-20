@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Chỉ quản trị viên</p><h1>Cấu hình flash sale</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <div class="admin-alert" th:if="${adminMessage}" th:text="${adminMessage}"></div><div class="form-error" th:if="${adminError}" th:text="${adminError}"></div>
+    <section class="admin-panel"><h2>Bắt đầu ưu đãi</h2>
+        <form class="admin-form" method="post" th:action="@{/admin/quan-tri/flash-sale}" th:object="${flashSaleForm}">
+            <label>Sản phẩm<select th:field="*{toyCode}" required><option value="">Chọn sản phẩm</option><option th:each="toy : ${toys}" th:if="${toy.status == 'AVAILABLE'}" th:value="${toy.toyCode}" th:text="${toy.toyCode + ' · ' + toy.name}"></option></select></label>
+            <div class="admin-form-grid"><label>Giá flash sale<input type="number" min="1" th:field="*{salePrice}" required></label>
+                <label>Số suất<input type="number" min="1" th:field="*{units}" required></label>
+                <label>Thời lượng (phút, tối đa 1440)<input type="number" min="1" max="1440" th:field="*{durationMinutes}" required></label></div>
+            <p class="muted">Giá và số suất nằm trong Redis với TTL. Bộ đếm suất dùng Lua để trừ nguyên tử.</p>
+            <button class="button button-primary">Kích hoạt</button>
+        </form>
+    </section>
+    <section class="admin-panel"><h2>Ưu đãi đang chạy</h2><div class="admin-table-wrap"><table><thead><tr><th>Sản phẩm</th><th>Giá ưu đãi</th><th>Còn suất</th><th>TTL (giây)</th></tr></thead><tbody>
+        <tr th:each="offer : ${flashOffers}"><td th:text="${offer.toy.name}"></td><td th:text="${#numbers.formatDecimal(offer.price, 0, 'POINT', 0, 'COMMA') + 'đ'}"></td><td th:text="${offer.remaining}"></td><td th:text="${offer.ttlSeconds}"></td>
+        </tr><tr th:if="${#lists.isEmpty(flashOffers)}"><td colspan="4">Chưa có flash sale đang hoạt động.</td></tr>
+    </tbody></table></div></section>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

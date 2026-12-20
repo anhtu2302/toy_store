@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="account-page">
+    <section class="account-card account-card-wide">
+        <p class="eyebrow">Thành viên ToyStore</p>
+        <h1>Tạo tài khoản</h1>
+        <p class="account-intro">Thông tin của bạn được lưu an toàn trong hồ sơ tài khoản.</p>
+        <form th:action="@{/dang-ky}" th:object="${form}" method="post" class="account-form form-grid">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="field">
+                <label for="fullName">Họ và tên</label>
+                <input class="form-control" id="fullName" th:field="*{fullName}" autocomplete="name" required>
+                <small class="field-error" th:errors="*{fullName}"></small>
+            </div>
+            <div class="field">
+                <label for="username">Tên đăng nhập</label>
+                <input class="form-control" id="username" th:field="*{username}" autocomplete="username" required>
+                <small class="field-error" th:errors="*{username}"></small>
+            </div>
+            <div class="field">
+                <label for="email">Email</label>
+                <input class="form-control" id="email" type="email" th:field="*{email}" autocomplete="email" required>
+                <small class="field-error" th:errors="*{email}"></small>
+            </div>
+            <div class="field">
+                <label for="phone">Số điện thoại</label>
+                <input class="form-control" id="phone" th:field="*{phone}" autocomplete="tel" required>
+                <small class="field-error" th:errors="*{phone}"></small>
+            </div>
+            <div class="field">
+                <label for="gender">Giới tính</label>
+                <select class="form-select" id="gender" th:field="*{gender}" required>
+                    <option value="">Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option>
+                </select>
+                <small class="field-error" th:errors="*{gender}"></small>
+            </div>
+            <div class="field">
+                <label for="birthYear">Năm sinh</label>
+                <input class="form-control" id="birthYear" type="number" min="1900" th:attr="max=${birthYearMax}" th:field="*{birthYear}" required>
+                <small class="field-error" th:errors="*{birthYear}"></small>
+            </div>
+            <div class="field">
+                <label for="password">Mật khẩu</label>
+                <input class="form-control" id="password" type="password" th:field="*{password}" autocomplete="new-password" required>
+                <small class="field-error" th:errors="*{password}"></small>
+            </div>
+            <div class="field">
+                <label for="confirmPassword">Nhập lại mật khẩu</label>
+                <input class="form-control" id="confirmPassword" type="password" th:field="*{confirmPassword}" autocomplete="new-password" required>
+                <small class="field-error" th:errors="*{confirmPassword}"></small>
+            </div>
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}">
+                <p class="field-error" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <button class="btn button button-primary form-submit" type="submit">Tạo tài khoản</button>
+        </form>
+        <p class="account-switch">Đã có tài khoản? <a th:href="@{/dang-nhap}">Đăng nhập</a></p>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

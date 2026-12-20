@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body><div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell admin-page"><p class="eyebrow">Sản phẩm</p><h1>Thông tin sản phẩm</h1>
+    <div th:replace="~{fragments/admin-nav :: adminNav}"></div>
+    <form class="admin-form" method="post" th:action="@{/admin/san-pham/luu}" th:object="${form}">
+        <input type="hidden" th:field="*{toyCode}">
+        <label>Tên sản phẩm<input th:field="*{name}" required maxlength="160"></label><label>Slug (để trống để tự tạo)<input th:field="*{slug}"></label>
+        <label>Mô tả<textarea th:field="*{description}" rows="4"></textarea></label>
+        <div class="admin-form-grid"><label>Giá gốc<input type="number" min="0" th:field="*{basePrice}" required></label>
+            <label>Giảm (%)<input type="number" min="0" max="100" th:field="*{discountPercent}" required></label>
+            <label>Tồn kho<input type="number" min="0" th:field="*{stockQuantity}" required></label></div>
+        <div class="admin-form-grid"><label>Danh mục<select th:field="*{categoryCode}" required><option value="">Chọn</option><option th:each="c : ${categories}" th:value="${c.categoryCode}" th:text="${c.name}"></option></select></label>
+            <label>Thương hiệu<select th:field="*{brandCode}" required><option value="">Chọn</option><option th:each="b : ${brands}" th:value="${b.brandCode}" th:text="${b.name}"></option></select></label></div>
+        <div class="admin-form-grid"><label>Độ tuổi<input th:field="*{ageRange}"></label><label>Tuổi tối thiểu<input type="number" min="0" th:field="*{minAge}"></label><label>Chất liệu<input th:field="*{material}"></label></div>
+        <label>Thẻ (phân cách bằng dấu phẩy)<input th:field="*{tags}"></label>
+        <label>Đường dẫn ảnh (mỗi dòng một ảnh)<textarea th:field="*{imagePath}" rows="3"></textarea></label>
+        <div class="image-upload-form" data-image-upload th:data-action="@{/admin/san-pham/anh}">
+            <label>Tải ảnh lên<input type="file" name="file" accept="image/jpeg,image/png,image/webp" data-image-file></label>
+            <button class="button button-secondary" type="button" data-image-upload-btn>Tải ảnh và thêm đường dẫn</button><span aria-live="polite"></span>
+        </div>
+        <label>Trạng thái<select th:field="*{status}"><option value="AVAILABLE">Đang bán</option><option value="HIDDEN">Đang ẩn</option></select></label>
+        <div class="form-error" th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></div>
+        <button class="button button-primary" type="submit">Lưu sản phẩm</button>
+    </form>
+</main><div th:replace="~{fragments/layout :: footer}"></div></body></html>

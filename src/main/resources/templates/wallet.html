@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="page-shell">
+    <div class="catalog-heading"><div><p class="eyebrow">Thanh toán thuận tiện</p><h1>Ví ToyStore</h1></div></div>
+    <div class="notice notice-info" th:if="${accountMessage}" th:text="${accountMessage}"></div>
+    <div class="form-error" th:if="${accountError}" th:text="${accountError}"></div>
+    <section class="wallet-hero">
+        <span>Số dư hiện tại</span>
+        <strong th:text="${wallet == null ? 'Chưa có ví' : #numbers.formatDecimal(wallet.balance, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+        <p>Nạp demo trực tiếp vào ví. Mức nạp từ <span th:text="${#numbers.formatDecimal(minTopUp, 0, 'POINT', 0, 'COMMA')}"></span>đ đến <span th:text="${#numbers.formatDecimal(maxTopUp, 0, 'POINT', 0, 'COMMA')}"></span>đ.</p>
+        <form class="wallet-topup" th:action="@{/tai-khoan/vi/nap}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="requestToken" th:value="${topUpToken}">
+            <label for="amount">Số tiền nạp (đ)</label>
+            <input class="form-control" id="amount" name="amount" type="number" th:min="${minTopUp}" th:max="${maxTopUp}" step="1000" required>
+            <button class="btn button button-primary" type="submit">Nạp tiền demo</button>
+        </form>
+        <form class="wallet-topup" th:if="${vnpayEnabled}" th:action="@{/tai-khoan/vi/nap-vnpay}" method="post">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <input type="hidden" name="requestToken" th:value="${topUpToken}">
+            <label for="vnpayAmount">Nạp qua mã QR VNPAY (đ)</label>
+            <input class="form-control" id="vnpayAmount" name="amount" type="number" th:min="${minTopUp}" th:max="${maxTopUp}" step="1000" required>
+            <button class="btn button button-secondary" type="submit">Thanh toán VNPay</button>
+        </form>
+        <p class="wallet-vnpay-note" th:unless="${vnpayEnabled}">
+            Thanh toán bằng mã QR VNPAY chưa được cấu hình.
+        </p>
+    </section>
+    <section class="account-card transaction-section">
+        <h2>Lịch sử giao dịch</h2>
+        <div class="table-responsive">
+            <table class="table transaction-table">
+                <thead><tr><th>Thời gian</th><th>Mã</th><th>Loại</th><th>Phương thức</th><th>Trạng thái</th><th>Số tiền</th><th>Số dư sau</th></tr></thead>
+                <tbody>
+                <tr th:each="transaction : ${transactions.content}">
+                    <td th:text="${#dates.format(transaction.createdAt, 'dd/MM/yyyy HH:mm')}">Ngày</td>
+                    <td th:text="${transaction.txnCode}">WTXN</td>
+                    <td th:text="${transaction.type}">TOP_UP</td>
+                    <td th:text="${transaction.method == null ? '—' : transaction.method}">DIRECT</td>
+                    <td th:text="${transaction.status == null ? 'Hoàn tất' : transaction.status}"></td>
+                    <td th:text="${#numbers.formatDecimal(transaction.amount, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td>
+                    <td th:text="${transaction.balanceAfter == null ? '—' : #numbers.formatDecimal(transaction.balanceAfter, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</td>
+                </tr>
+                <tr th:if="${transactions.empty}"><td colspan="7" class="empty-state">Chưa có giao dịch.</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ef553f">
+    <meta name="csrf-token" th:content="${_csrf.token}">
+    <title th:text="${title}">ToyStore</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/5.3.3/css/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/toystore.css}">
+    <script defer th:src="@{/js/catalog.js}"></script>
+    <script defer th:src="@{/js/cart.js}"></script>
+    <script defer th:src="@{/js/checkout.js}"></script>
+    <script defer th:src="@{/js/flash-sale.js}"></script>
+    <script defer th:src="@{/js/admin.js}"></script>
+</head>
+<body>
+<header class="site-header" th:fragment="header(categories, brands)">
+    <div class="announcement">🎈 Đồ chơi hay, giờ chơi vui — cùng bé khám phá mỗi ngày!</div>
+    <div class="header-main">
+        <a class="logo" th:href="@{/}" aria-label="ToyStore - Trang chủ">
+            <span class="logo-mark" aria-hidden="true">✦</span>
+            <span>Toy<span class="logo-accent">Store</span><small>CHỌN VUI - CHƠI KHỎE</small></span>
+        </a>
+        <form class="search-form" th:action="@{/san-pham}" method="get" role="search">
+            <label class="sr-only" for="catalog-search">Tìm đồ chơi</label>
+            <input id="catalog-search" class="form-control" type="search" name="keyword" placeholder="Bé đang tìm món đồ chơi nào?"
+                   th:value="${keyword}" autocomplete="off" aria-controls="search-suggestions"
+                   aria-autocomplete="list">
+            <button class="btn" type="submit" aria-label="Tìm kiếm">⌕</button>
+            <div id="search-suggestions" class="suggestions" role="listbox" hidden></div>
+        </form>
+        <a class="header-catalog-link" th:href="@{/san-pham}"><span aria-hidden="true">🧸</span><span>Khám phá<br><strong>sản phẩm</strong></span></a>
+        <div class="account-actions">
+            <div th:if="${accountPrincipal == null}">
+                <a th:href="@{/dang-nhap}">Đăng nhập</a>
+                <a class="account-signup" th:href="@{/dang-ky}">Tạo tài khoản</a>
+            </div>
+            <div th:if="${accountPrincipal != null}">
+                <a th:href="@{/tai-khoan/ho-so}"><strong th:text="${accountPrincipal.username}">Tài khoản</strong><small>Hồ sơ của tôi</small></a>
+                <a class="header-wallet" th:href="@{/tai-khoan/vi}" th:text="${#numbers.formatDecimal(headerWalletBalance, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</a>
+                <a class="header-cart" th:href="@{/gio-hang}">Giỏ hàng <span th:text="${headerCartCount}">0</span></a>
+                <form th:action="@{/dang-xuat}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button class="logout-button" type="submit">Đăng xuất</button>
+                </form>
+            </div>
+        </div>
+        <a class="header-admin-link" sec:authorize="hasAnyRole('ADMIN','STAFF')" th:href="@{/admin}">Quản trị</a>
+    </div>
+    <nav class="main-nav" aria-label="Danh mục chính">
+        <a class="nav-home" th:href="@{/}">Trang chủ</a>
+        <a th:href="@{/san-pham}">Tất cả đồ chơi</a>
+        <a th:each="category : ${categories}" th:if="${category.parentCode == null}"
+           th:href="@{/san-pham(category=${category.slug})}" th:text="${category.name}">Danh mục</a>
+        <a th:href="@{/san-pham(age=3)}">Đồ chơi cho bé 3+</a>
+        <a th:href="@{/san-pham(age=6)}">Đồ chơi cho bé 6+</a>
+        <a th:each="brand : ${brands}" th:href="@{/san-pham(brand=${brand.brandCode})}"
+           th:text="${brand.name}">Thương hiệu</a>
+        <a th:href="@{/san-pham(sort='newest')}">Hàng mới</a>
+        <a th:href="@{/san-pham(sort='best-selling')}">Bán chạy</a>
+        <a th:href="@{/san-pham(onSale=true)}">Khuyến mãi</a>
+    </nav>
+</header>
+
+<th:block th:fragment="productCards(toys)">
+    <article class="product-card" th:each="toy : ${toys}">
+        <div class="product-image-wrap">
+            <a class="product-image-link" th:href="@{/san-pham/{slug}(slug=${toy.slug})}">
+                <span class="discount-badge" th:if="${toy.discountPercent != null && toy.discountPercent > 0}"
+                      th:text="${'-' + toy.discountPercent + '%'}">-10%</span>
+                <img class="product-image"
+                     th:src="${toy.images != null && !toy.images.isEmpty() ? toy.images[0] : '/images/toys/placeholder.jpg'}"
+                     th:alt="${toy.name}" loading="lazy">
+            </a>
+            <div th:if="${accountPrincipal != null}">
+                <form class="wishlist-form" th:action="@{/tai-khoan/yeu-thich/{toyCode}(toyCode=${toy.toyCode})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                    <button type="submit" th:aria-label="${'Thêm ' + toy.name + ' vào yêu thích'}">♡</button>
+                </form>
+            </div>
+            <div th:if="${accountPrincipal == null}">
+                <a class="wishlist-shortcut" th:href="@{/dang-nhap}" aria-label="Đăng nhập để lưu yêu thích">♡</a>
+            </div>
+        </div>
+        <div class="product-info">
+            <span class="product-brand" th:text="${toy.brand != null ? toy.brand.name : 'ToyStore'}">LEGO</span>
+            <a class="product-title" th:href="@{/san-pham/{slug}(slug=${toy.slug})}" th:text="${toy.name}">Tên đồ chơi</a>
+            <div class="product-rating" th:if="${toy.ratingSummary != null && toy.ratingSummary.reviewCount != null && toy.ratingSummary.reviewCount > 0}">
+                <span aria-hidden="true">★</span>
+                <span th:text="${#numbers.formatDecimal(toy.ratingSummary.average, 1, 1)}">4.5</span>
+                <span class="rating-count" th:text="'(' + ${toy.ratingSummary.reviewCount} + ')'">(2)</span>
+            </div>
+            <div class="product-rating no-rating" th:if="${toy.ratingSummary == null || toy.ratingSummary.reviewCount == null || toy.ratingSummary.reviewCount == 0}">
+                Chưa có đánh giá
+            </div>
+            <div class="product-prices">
+                <strong th:text="${#numbers.formatDecimal(toy.salePrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+                <del th:if="${toy.discountPercent != null && toy.discountPercent > 0}"
+                     th:text="${#numbers.formatDecimal(toy.basePrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</del>
+            </div>
+            <span class="stock-note" th:if="${toy.stockQuantity != null && toy.stockQuantity > 0}">Còn hàng</span>
+            <span class="stock-note out-of-stock" th:if="${toy.stockQuantity == null || toy.stockQuantity <= 0}">Tạm hết hàng</span>
+            <form class="add-cart-form" th:if="${toy.stockQuantity != null && toy.stockQuantity > 0}"
+                  th:action="@{/api/gio-hang/items}" method="post" data-cart-add>
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <input type="hidden" name="toyCode" th:value="${toy.toyCode}">
+                <input type="hidden" name="quantity" value="1">
+                <button class="btn button button-primary" type="submit">Thêm vào giỏ</button>
+                <span class="cart-action-message" aria-live="polite"></span>
+            </form>
+        </div>
+    </article>
+</th:block>
+
+<footer class="site-footer" th:fragment="footer">
+    <div class="footer-main">
+        <div class="footer-about">
+            <a class="logo footer-logo" th:href="@{/}">
+                <span class="logo-mark" aria-hidden="true">✦</span>
+                <span>Toy<span class="logo-accent">Store</span><small>CHỌN VUI - CHƠI KHỎE</small></span>
+            </a>
+            <p>Không gian khám phá đồ chơi sáng tạo cho những giờ chơi đầy ắp niềm vui.</p>
+        </div>
+        <div><h3>Hỗ trợ khách hàng</h3><p>Giao hàng & đổi trả</p><p>Hướng dẫn mua hàng</p><p>Bảo mật thông tin</p></div>
+        <div><h3>Liên hệ</h3><p>Hotline: 1900 0000</p><p>Email: hello@toystore.vn</p><p>TP. Hồ Chí Minh</p></div>
+    </div>
+    <div class="footer-bottom">© 2026 ToyStore · Đồ án CSDL NoSQL</div>
+</footer>
+</body>
+</html>

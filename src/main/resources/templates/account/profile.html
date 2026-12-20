@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head(${pageTitle})}"></head>
+<body>
+<div th:replace="~{fragments/layout :: header(${categories}, ${brands})}"></div>
+<main class="account-page account-page-wide">
+    <div class="account-heading">
+        <div><p class="eyebrow">Tài khoản của bạn</p><h1>Hồ sơ cá nhân</h1></div>
+        <div class="profile-actions">
+            <a class="btn button button-secondary" th:href="@{/tai-khoan/don-hang}">Đơn hàng</a>
+            <a class="btn button button-secondary" th:href="@{/tai-khoan/vi}">Ví tiền</a>
+            <a class="btn button button-secondary" th:href="@{/tai-khoan/doi-mat-khau}">Đổi mật khẩu</a>
+        </div>
+    </div>
+    <div class="notice notice-success" th:if="${accountMessage}" th:text="${accountMessage}"></div>
+    <section class="account-card profile-card">
+        <div class="profile-summary">
+            <div class="profile-avatar" aria-hidden="true">♡</div>
+            <div><h2 th:text="${user.fullName}">Tên khách hàng</h2><p><span th:text="${user.username}">username</span> · <span th:text="${user.email}">email</span></p></div>
+        </div>
+        <div class="wallet-summary" th:if="${wallet != null}">
+            <span>Số dư ví</span>
+            <strong th:text="${#numbers.formatDecimal(wallet.balance, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong>
+        </div>
+        <form th:action="@{/tai-khoan/ho-so}" th:object="${form}" method="post" class="account-form form-grid profile-form">
+            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+            <div class="field">
+                <label for="fullName">Họ và tên</label>
+                <input class="form-control" id="fullName" th:field="*{fullName}" autocomplete="name" required>
+                <small class="field-error" th:errors="*{fullName}"></small>
+            </div>
+            <div class="field">
+                <label for="phone">Số điện thoại</label>
+                <input class="form-control" id="phone" th:field="*{phone}" autocomplete="tel" required>
+                <small class="field-error" th:errors="*{phone}"></small>
+            </div>
+            <div class="field">
+                <label for="gender">Giới tính</label>
+                <select class="form-select" id="gender" th:field="*{gender}" required>
+                    <option value="">Chọn giới tính</option><option value="Nam">Nam</option><option value="Nữ">Nữ</option><option value="Khác">Khác</option>
+                </select>
+                <small class="field-error" th:errors="*{gender}"></small>
+            </div>
+            <div class="field">
+                <label for="birthYear">Năm sinh</label>
+                <input class="form-control" id="birthYear" type="number" min="1900" th:attr="max=${birthYearMax}" th:field="*{birthYear}" required>
+                <small class="field-error" th:errors="*{birthYear}"></small>
+            </div>
+            <div class="field">
+                <label for="street">Địa chỉ</label>
+                <input class="form-control" id="street" th:field="*{street}" autocomplete="street-address">
+                <small class="field-error" th:errors="*{street}"></small>
+            </div>
+            <div class="field">
+                <label for="ward">Phường/xã</label>
+                <input class="form-control" id="ward" th:field="*{ward}">
+                <small class="field-error" th:errors="*{ward}"></small>
+            </div>
+            <div class="field">
+                <label for="district">Quận/huyện</label>
+                <input class="form-control" id="district" th:field="*{district}">
+                <small class="field-error" th:errors="*{district}"></small>
+            </div>
+            <div class="field">
+                <label for="city">Tỉnh/thành phố</label>
+                <input class="form-control" id="city" th:field="*{city}" autocomplete="address-level1">
+                <small class="field-error" th:errors="*{city}"></small>
+            </div>
+            <div class="form-errors" th:if="${#fields.hasGlobalErrors()}">
+                <p class="field-error" th:each="error : ${#fields.globalErrors()}" th:text="${error}"></p>
+            </div>
+            <button class="btn button button-primary form-submit" type="submit">Lưu thay đổi</button>
+        </form>
+    </section>
+    <section class="account-card wishlist-section">
+        <div class="section-heading"><div><p class="eyebrow">Đã lưu</p><h2>Danh sách yêu thích</h2></div></div>
+        <p class="empty-state" th:if="${wishlistToys.isEmpty()}">Bạn chưa lưu sản phẩm nào.</p>
+        <div class="product-grid wishlist-grid" th:if="${!wishlistToys.isEmpty()}">
+            <article class="product-card" th:each="toy : ${wishlistToys}">
+                <a class="product-image-link" th:href="@{/san-pham/{slug}(slug=${toy.slug})}">
+                    <img class="product-image" th:src="${toy.images != null && !toy.images.isEmpty() ? toy.images[0] : '/images/toys/placeholder.jpg'}" th:alt="${toy.name}" loading="lazy">
+                </a>
+                <div class="product-info">
+                    <a class="product-title" th:href="@{/san-pham/{slug}(slug=${toy.slug})}" th:text="${toy.name}">Tên đồ chơi</a>
+                    <div class="product-prices"><strong th:text="${#numbers.formatDecimal(toy.salePrice, 0, 'POINT', 0, 'COMMA') + 'đ'}">0đ</strong></div>
+                    <form th:action="@{/tai-khoan/yeu-thich/{toyCode}/xoa(toyCode=${toy.toyCode})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button class="btn button button-secondary" type="submit">Xóa khỏi yêu thích</button>
+                    </form>
+                </div>
+            </article>
+        </div>
+    </section>
+</main>
+<div th:replace="~{fragments/layout :: footer}"></div>
+</body>
+</html>
